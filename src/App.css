@@ -1,0 +1,356 @@
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand h1 {
+  font-size: 1.25rem;
+}
+
+.map-area {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: #fff;
+}
+
+/* ---------- Map ---------- */
+
+.map {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.map.dragging {
+  cursor: grabbing;
+}
+
+/* North Korea: gray, not clickable. */
+.north-korea {
+  fill: #e5e5ea;
+  stroke: #aeaeb2;
+  stroke-width: 0.8;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+/* Empty 시·군·구 cells. */
+.cell {
+  fill: #f2f2f4;
+  cursor: pointer;
+}
+
+.cell:hover {
+  fill: #dcdce1;
+}
+
+/* Cells filled with a photo. */
+.filled {
+  cursor: pointer;
+}
+
+.filled-hover {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 2.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.filled:hover .filled-hover {
+  fill: rgb(255 255 255 / 0.15);
+  stroke: var(--text);
+}
+
+/* Borders are drawn above the photos and never catch the mouse. */
+.borders {
+  pointer-events: none;
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.border-sigungu {
+  stroke: #c7c7cc;
+  stroke-width: 0.6;
+  vector-effect: non-scaling-stroke;
+}
+
+.border-sido {
+  stroke: #8e8e93;
+  stroke-width: 1.1;
+  vector-effect: non-scaling-stroke;
+}
+
+.zoom-controls {
+  position: absolute;
+  right: 16px;
+  bottom: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.zoom-controls button {
+  width: 44px;
+  height: 40px;
+  padding: 0;
+  font-size: 1.1rem;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+}
+
+.zoom-controls .zoom-home {
+  font-size: 0.75rem;
+}
+
+.attribution {
+  position: absolute;
+  left: 12px;
+  bottom: 8px;
+  font-size: 0.6875rem;
+  color: #a1a1a6;
+}
+
+.attribution a {
+  color: inherit;
+}
+
+/* ---------- Toast ---------- */
+
+.toast {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 16px;
+  border-radius: 10px;
+  background: var(--text);
+  color: #fff;
+}
+
+.toast .icon-button {
+  color: #fff;
+}
+
+.icon-button {
+  border: none;
+  background: transparent;
+  font-size: 1.4rem;
+  line-height: 1;
+  padding: 4px 8px;
+}
+
+/* ---------- Region panel ---------- */
+
+.panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(380px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  overflow-y: auto;
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+  box-shadow: -8px 0 24px rgb(0 0 0 / 0.06);
+}
+
+.panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.panel-header h2 {
+  font-size: 1.5rem;
+  margin: 2px 0;
+}
+
+.wide {
+  width: 100%;
+}
+
+.photo-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.photo-grid button {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--soft);
+}
+
+.photo-grid img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.badge {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 0.6875rem;
+  background: rgb(0 0 0 / 0.65);
+  color: #fff;
+}
+
+/* ---------- Overlays ---------- */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(0 0 0 / 0.45);
+}
+
+.dialog {
+  width: min(440px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.dialog h2 {
+  font-size: 1.125rem;
+}
+
+.dialog-preview {
+  display: grid;
+  place-items: center;
+  height: 220px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--soft);
+}
+
+.dialog-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.file-name {
+  font-size: 0.8125rem;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  font-size: 0.875rem;
+}
+
+.field-row {
+  display: flex;
+  gap: 8px;
+}
+
+.search-results {
+  list-style: none;
+  margin: -6px 0 0;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.search-results button {
+  width: 100%;
+  text-align: left;
+  border: none;
+  padding: 6px 8px;
+}
+
+.error {
+  color: var(--danger);
+  font-size: 0.875rem;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.viewer {
+  background: rgb(0 0 0 / 0.85);
+}
+
+.viewer-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.viewer-body img {
+  max-width: 100%;
+  max-height: calc(100vh - 120px);
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.viewer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.viewer-bar .muted {
+  color: #c7c7cc;
+}
+
+.viewer-actions {
+  display: flex;
+  gap: 8px;
+}
