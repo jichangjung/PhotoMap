@@ -35,7 +35,7 @@ async function signedBlob(path: string): Promise<Blob> {
 
 export async function signInWithKakao(): Promise<void> {
   const { error } = await client().auth.signInWithOAuth({
-    provider: 'kakao',
+    provider: 'custom:kakao',
     options: { redirectTo: `${window.location.origin}${window.location.pathname}` },
   })
   if (error) throw error

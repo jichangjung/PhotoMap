@@ -148,7 +148,7 @@ PhotoMap/
 카카오 로그인과 사진 동기화는 Supabase를 사용합니다. 설정하지 않으면 기존처럼 브라우저 IndexedDB에만 저장되고, 설정하면 로그인한 사용자의 사진을 Supabase에 저장합니다.
 
 1. Supabase 프로젝트를 만든 뒤 `supabase/schema.sql`을 SQL Editor에서 실행합니다.
-2. Supabase Authentication에서 Kakao provider를 켜고, Kakao Developers의 REST API 키와 Client Secret을 입력합니다.
+2. Supabase Authentication에서 `custom:kakao` OAuth provider를 만들고, Kakao Developers의 REST API 키와 Client Secret을 입력합니다. 기본 Kakao provider는 `account_email`을 요청하므로 사용하지 않습니다.
 3. Supabase Auth URL Configuration의 Redirect URL에 `https://jichangjung.github.io/PhotoMap/`를 추가합니다.
 4. Kakao Developers의 Kakao Login Redirect URI에는 Supabase가 보여 주는 callback 주소(`https://<project-ref>.supabase.co/auth/v1/callback`)를 등록합니다.
 5. GitHub 저장소의 Settings → Secrets and variables → Actions → Variables에 다음 두 값을 추가합니다.
@@ -156,3 +156,14 @@ PhotoMap/
    - `VITE_SUPABASE_ANON_KEY`
 
 로컬에서 확인할 때는 `.env.example`을 `.env.local`로 복사해 두 값을 입력합니다. Client Secret은 저장소나 프론트엔드 환경변수에 넣지 않고 Supabase 대시보드에만 입력해야 합니다.
+
+Custom OAuth provider 값은 다음과 같습니다.
+
+- Identifier: `custom:kakao`
+- Provider type: OAuth 2.0 (Manual configuration)
+- Authorization URL: `https://kauth.kakao.com/oauth/authorize`
+- Token URL: `https://kauth.kakao.com/oauth/token`
+- Userinfo URL: `https://kapi.kakao.com/v2/user/me`
+- Scopes: `profile_nickname profile_image`
+- Email optional: 켜기
+- Attribute mapping: `sub` → `id`, `name` → `properties.nickname`, `picture` → `properties.profile_image`
