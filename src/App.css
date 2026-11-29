@@ -29,6 +29,13 @@
 .topbar .primary { background: #e39a68; border-color: #e39a68; color: #183b35; box-shadow: 0 7px 18px rgb(0 0 0 / 0.18); font-weight: 700; }
 .topbar .primary:hover:not(:disabled) { background: #f0ae7d; border-color: #f0ae7d; }
 
+.topbar-actions { display: flex; align-items: center; gap: 8px; }
+.topbar-actions > button:not(.primary) { border-color: rgb(215 238 226 / 0.35); background: transparent; color: #e8f5ed; }
+.topbar-actions > button:not(.primary):hover:not(:disabled) { background: rgb(255 255 255 / 0.12); }
+.kakao-login { border-color: #fee500 !important; background: #fee500 !important; color: #191919 !important; font-weight: 700; }
+.kakao-login:hover:not(:disabled) { background: #ffef68 !important; border-color: #ffef68 !important; }
+.user-chip { max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #d7ecdf; font-size: 0.82rem; }
+
 .map-area {
   position: relative;
   flex: 1;
@@ -406,6 +413,8 @@
 @media (max-width: 640px) {
   .topbar { padding: 13px 15px; }
   .brand .muted { display: none; }
+  .topbar-actions { gap: 5px; }
+  .topbar-actions .user-chip { display: none; }
   .map-intro { left: 15px; top: 16px; width: calc(100% - 30px); }
   .panel { top: auto; width: 100%; max-height: 68%; border-left: 0; border-top: 1px solid #dce8df; border-radius: 22px 22px 0 0; padding: 18px; }
   .attribution { display: none; }

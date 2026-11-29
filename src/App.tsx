@@ -6,6 +6,8 @@ import { REGION_ALIASES, REGION_BY_CODE } from './data/regions'
 import { makeDisplayImage } from './image'
 import { releaseObjectUrl } from './objectUrl'
 import { addPhoto, deletePhoto, loadAll, requestPersistentStorage, setCover, type PhotoRecord } from './storage/db'
+import { addCloudPhoto, currentSession, deleteCloudPhoto, loadCloudPhotos, onAuthChange, setCloudCover, signInWithKakao, signOut, type AuthUser } from './storage/cloud'
+import { cloudEnabled } from './supabase'
 import './App.css'
 
 interface Pending {
@@ -21,17 +23,79 @@ export default function App() {
   const [pending, setPending] = useState<Pending | null>(null)
   const [openRegionCode, setOpenRegionCode] = useState<string | null>(null)
   const [lastRegionCode, setLastRegionCode] = useState<string | null>(null)
+  const [user, setUser] = useState<AuthUser | null>(null)
+  const [authReady, setAuthReady] = useState(!cloudEnabled)
   const fileInput = useRef<HTMLInputElement>(null)
   const pickingForRegion = useRef<string | null>(null)
 
   useEffect(() => {
-    loadAll(REGION_ALIASES)
-      .then(({ photos, covers }) => {
-        setPhotos(photos)
-        setCovers(covers)
+    let active = true
+    async function loadForSession(sessionUser: AuthUser | null) {
+      setLoaded(false)
+      try {
+        if (sessionUser) {
+          const cloud = await loadCloudPhotos()
+          const local = await loadAll(REGION_ALIASES)
+          const cloudIds = new Set(cloud.photos.map((photo) => photo.id))
+          let uploaded = false
+          for (const photo of local.photos) {
+            if (!cloudIds.has(photo.id)) {
+              await addCloudPhoto(photo)
+              uploaded = true
+            }
+          }
+          for (const [code, photoId] of Object.entries(local.covers)) {
+            if (!cloud.covers[code]) await setCloudCover(code, photoId)
+          }
+          const synced = uploaded ? await loadCloudPhotos() : cloud
+          if (active) {
+            setPhotos(synced.photos)
+            setCovers(synced.covers)
+          }
+        } else {
+          const local = await loadAll(REGION_ALIASES)
+          if (active) {
+            setPhotos(local.photos)
+            setCovers(local.covers)
+          }
+        }
+      } catch {
+        if (active) setError('저장된 사진을 불러오지 못했습니다.')
+      } finally {
+        if (active) {
+          setLoaded(true)
+          setAuthReady(true)
+        }
+      }
+    }
+
+    if (!cloudEnabled) {
+      void loadForSession(null)
+      return () => { active = false }
+    }
+
+    let unsubscribe = () => {}
+    void currentSession()
+      .then((session) => {
+        if (!active) return
+        setUser(session?.user ?? null)
+        void loadForSession(session?.user ?? null)
+        unsubscribe = onAuthChange((nextSession) => {
+          if (!active) return
+          setUser(nextSession?.user ?? null)
+          void loadForSession(nextSession?.user ?? null)
+        })
       })
-      .catch(() => setError('저장된 사진을 불러오지 못했습니다.'))
-      .finally(() => setLoaded(true))
+      .catch(() => {
+        if (active) {
+          setError('로그인 상태를 확인하지 못했습니다.')
+          setAuthReady(true)
+        }
+      })
+    return () => {
+      active = false
+      unsubscribe()
+    }
   }, [])
 
   const photosByRegion = useMemo(() => {
@@ -84,18 +148,19 @@ export default function App() {
       width: display.width,
       height: display.height,
     }
-    const coverId = await addPhoto(photo)
+    const coverId = user ? await addCloudPhoto(photo) : await addPhoto(photo)
     setPhotos((list) => [...list, photo])
     setCovers((c) => ({ ...c, [regionCode]: coverId }))
     setLastRegionCode(regionCode)
     releaseObjectUrl(file)
     setPending(null)
-    requestPersistentStorage()
+    if (!user) requestPersistentStorage()
   }
 
   async function changeCover(photo: PhotoRecord) {
     try {
-      await setCover(photo.regionCode, photo.id)
+      if (user) await setCloudCover(photo.regionCode, photo.id)
+      else await setCover(photo.regionCode, photo.id)
       setCovers((c) => ({ ...c, [photo.regionCode]: photo.id }))
     } catch {
       setError('대표 사진을 바꾸지 못했습니다.')
@@ -104,7 +169,7 @@ export default function App() {
 
   async function removePhoto(photo: PhotoRecord) {
     try {
-      const coverId = await deletePhoto(photo)
+      const coverId = user ? await deleteCloudPhoto(photo) : await deletePhoto(photo)
       setPhotos((list) => list.filter((p) => p.id !== photo.id))
       setCovers((c) => {
         const next = { ...c }
@@ -130,19 +195,30 @@ export default function App() {
 
   const openRegion = openRegionCode ? REGION_BY_CODE.get(openRegionCode) : undefined
   const visitedCount = filled.length
+  const userName = user?.user_metadata?.name ?? user?.user_metadata?.nickname ?? user?.email ?? '카카오 사용자'
 
   return (
     <div className="app">
       <header className="topbar">
         <div className="brand">
           <h1>PhotoMap</h1>
-          {loaded && (
+          {loaded && authReady && (
             <p className="muted">
               {visitedCount === 0 ? '지역을 누르거나 사진 추가를 눌러 첫 여행지를 채워 보세요.' : `${visitedCount}개 지역 · 사진 ${photos.length}장`}
             </p>
           )}
         </div>
-        <button type="button" className="primary" onClick={() => pickPhoto(null)}>사진 추가</button>
+        <div className="topbar-actions">
+          {cloudEnabled && (user ? (
+            <>
+              <span className="user-chip">{userName}</span>
+              <button type="button" onClick={() => signOut().catch(() => setError('로그아웃하지 못했습니다.'))}>로그아웃</button>
+            </>
+          ) : (
+            <button type="button" className="kakao-login" onClick={() => signInWithKakao().catch(() => setError('카카오 로그인을 시작하지 못했습니다.'))}>카카오로 로그인</button>
+          ))}
+          <button type="button" className="primary" onClick={() => pickPhoto(null)}>사진 추가</button>
+        </div>
         <input ref={fileInput} type="file" accept="image/*" hidden onChange={onFilePicked} />
       </header>
 

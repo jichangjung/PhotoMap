@@ -142,3 +142,17 @@ PhotoMap/
 
 - **남한 행정구역 경계**: 본 데이터는 통계청 통계지리정보서비스(SGIS, https://sgis.kostat.go.kr)에서 공공누리 제1유형으로 개방한 행정동 경계를 가공한 것이며(가공: vuski/admdongkor, https://github.com/vuski/admdongkor), CC BY 4.0으로 배포됩니다. PhotoMap은 이를 시·군 단위로 다시 묶고 단순화했습니다.
 - **북한 윤곽**: [Natural Earth](https://www.naturalearthdata.com/) 1:10m 국가 경계(퍼블릭 도메인).
+
+## 카카오 로그인과 여러 기기 동기화
+
+카카오 로그인과 사진 동기화는 Supabase를 사용합니다. 설정하지 않으면 기존처럼 브라우저 IndexedDB에만 저장되고, 설정하면 로그인한 사용자의 사진을 Supabase에 저장합니다.
+
+1. Supabase 프로젝트를 만든 뒤 `supabase/schema.sql`을 SQL Editor에서 실행합니다.
+2. Supabase Authentication에서 Kakao provider를 켜고, Kakao Developers의 REST API 키와 Client Secret을 입력합니다.
+3. Supabase Auth URL Configuration의 Redirect URL에 `https://jichangjung.github.io/PhotoMap/`를 추가합니다.
+4. Kakao Developers의 Kakao Login Redirect URI에는 Supabase가 보여 주는 callback 주소(`https://<project-ref>.supabase.co/auth/v1/callback`)를 등록합니다.
+5. GitHub 저장소의 Settings → Secrets and variables → Actions → Variables에 다음 두 값을 추가합니다.
+   - `VITE_SUPABASE_URL`
+   - `VITE_SUPABASE_ANON_KEY`
+
+로컬에서 확인할 때는 `.env.example`을 `.env.local`로 복사해 두 값을 입력합니다. Client Secret은 저장소나 프론트엔드 환경변수에 넣지 않고 Supabase 대시보드에만 입력해야 합니다.
