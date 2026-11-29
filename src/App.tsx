@@ -155,6 +155,13 @@ export default function App() {
 
       <main className="map-area">
         <MapCanvas filled={filled} onFilledRegionClick={setOpenRegionCode} onEmptyRegionClick={(code) => pickPhoto(code)} />
+        {loaded && !openRegion && (
+          <div className="map-intro" aria-hidden="true">
+            <span className="map-intro-kicker">MY TRAVEL MAP</span>
+            <strong>{visitedCount === 0 ? '여행의 흔적을 남겨보세요' : `${visitedCount}곳의 여행을 기록했어요`}</strong>
+            <span>{visitedCount === 0 ? '지역을 누르거나 사진을 추가해 지도를 채워보세요.' : `사진 ${photos.length}장으로 채운 나만의 한반도`}</span>
+          </div>
+        )}
         {openRegion && (
           <RegionPanel
             region={openRegion}

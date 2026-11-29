@@ -4,6 +4,8 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  // GitHub Pages serves this repository under /PhotoMap/; local development stays at /.
+  base: process.env.GITHUB_ACTIONS ? '/PhotoMap/' : '/',
   server: {
     // Photos are stored per address (http://localhost:5173), so the port must never change.
     port: 5173,
